@@ -243,7 +243,14 @@ FROM (
     GET(ARRAY_CONSTRUCT('Raw Material Delay','Batch Failure','Allocation','Regulatory Hold'), UNIFORM(0,3,RANDOM()))::string AS EVENT_TYPE,
     DATEADD('month', p.DISRUPT_START - 36, DATE_TRUNC('month', CURRENT_DATE()))                AS START_DATE,
     DATEADD('day', -1, DATEADD('month', p.DISRUPT_START + p.DISRUPT_LEN - 36, DATE_TRUNC('month', CURRENT_DATE()))) AS END_DATE,
-    'Supply constrained; customers were placed on allocation for the period.'                  AS EVENT_NOTE
+    GET(ARRAY_CONSTRUCT(
+      'Supply constrained; customers were placed on allocation for the period.',
+      'Fermentation yield came in below plan; allocation applied across all markets.',
+      'Batch rejected at release; recovery took ' || UNIFORM(3,10,RANDOM())::string || ' weeks.',
+      'Raw material delivery delayed by the supplier; output reduced for the period.',
+      'Output held pending a regulatory response; customers notified in writing.',
+      'Capacity diverted to a validation campaign; committed volumes were prioritised.'
+    ), UNIFORM(0,5,RANDOM()))::string                                                          AS EVENT_NOTE
   FROM XELLIA_ML.RAW._GEN_PRODUCT_PARAMS p
   WHERE p.DISRUPT_LEN > 0
   UNION ALL
@@ -254,7 +261,14 @@ FROM (
     GET(ARRAY_CONSTRUCT('Planned Maintenance','Line Qualification','Audit','Packaging Change'), UNIFORM(0,3,RANDOM()))::string,
     DATEADD('month', UNIFORM(-35,-1,RANDOM()), DATE_TRUNC('month', CURRENT_DATE())),
     DATEADD('day', UNIFORM(5,25,RANDOM()), DATEADD('month', UNIFORM(-35,-1,RANDOM()), DATE_TRUNC('month', CURRENT_DATE()))),
-    'Routine activity, completed without impact on customer supply.'
+    GET(ARRAY_CONSTRUCT(
+      'Routine activity, completed without impact on customer supply.',
+      'Planned shutdown; inventory was built ahead, so no customer impact.',
+      'Line qualification completed on schedule.',
+      'Audit closed with no critical findings.',
+      'Packaging change implemented; customers notified ' || UNIFORM(4,12,RANDOM())::string || ' weeks in advance.',
+      'Preventive maintenance completed within the planned window.'
+    ), UNIFORM(0,5,RANDOM()))::string
   FROM TABLE(GENERATOR(ROWCOUNT => 36))
 );
 
